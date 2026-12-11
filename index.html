@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClientFlow — Client operations, organised</title>
+<style>
+:root{--ink:#172033;--muted:#718096;--line:#e8edf4;--bg:#f6f8fc;--purple:#635bff;--green:#16866b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:3}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--purple)}.tag{color:var(--muted);font-size:12px}
+main{max-width:1180px;margin:36px auto;padding:0 24px}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:25px;gap:16px}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 7px}.sub{color:var(--muted)}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--purple);color:white;font-weight:650;cursor:pointer}button:hover{filter:brightness(.96)}button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:19px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:8px}
+.layout{display:grid;grid-template-columns:350px 1fr;gap:18px}.panel h2{font-size:16px;margin:0 0 15px}.client{padding:13px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;cursor:pointer}.client.active{border-color:#aaa5ff;background:#f8f7ff}.client strong{display:block;margin-bottom:5px}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#f0efff;color:#554ce8;display:inline-block;margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:45px 12px}.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task-main{flex:1}.task-main strong{display:block;margin-bottom:5px}.task select{border:1px solid var(--line);border-radius:8px;padding:8px;background:white;color:var(--ink)}
+.actions{display:flex;gap:8px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal{display:none;position:fixed;inset:0;background:#10182888;z-index:10;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.dialog{width:min(440px,100%);background:white;border-radius:16px;padding:24px}.dialog h2{margin:0 0 18px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}.dialog-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.note{background:#f5f4ff;border:1px solid #e6e4ff;border-radius:12px;padding:13px 15px;color:#514bb5;font-size:12px;line-height:1.5;margin-top:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">client<span>flow</span></div><div class="tag">CLIENT OPERATIONS WORKSPACE</div></header>
+<main>
+<div class="top"><div><h1>Good work starts with clarity.</h1><div class="sub">Manage client onboarding and keep every project moving.</div></div><button onclick="openClient()">＋ Add client</button></div>
+<div class="stats">
+ <div class="stat"><small>Total clients</small><strong id="totalClients">0</strong></div>
+ <div class="stat"><small>Open tasks</small><strong id="openTasks">0</strong></div>
+ <div class="stat"><small>Tasks completed</small><strong id="doneTasks">0</strong></div>
+</div>
+<div class="layout">
+ <section class="panel"><div class="section-head"><h2>Client workspaces</h2><span class="muted" id="clientCount">0 clients</span></div><div id="clients"></div></section>
+ <section class="panel"><div class="section-head"><div><h2 id="detailTitle">Select a client</h2><div class="muted" id="detailSub">Choose a workspace to view its tasks.</div></div><div class="actions" id="detailActions"></div></div><div id="tasks" class="empty">Your client tasks will appear here.</div><div class="note"><b>Claude + MCP:</b> Ask Claude to create a client workspace, add tasks or update project statuses. Changes made through Claude appear here automatically.</div></section>
+</div>
+</main>
+<div class="modal" id="clientModal"><div class="dialog"><h2>New client workspace</h2>
+<div class="field"><label>Contact name</label><input id="cName" placeholder="e.g. Alex Morgan"></div>
+<div class="field"><label>Company</label><input id="cCompany" placeholder="e.g. Northstar Studio"></div>
+<div class="field"><label>Email</label><input id="cEmail" type="email" placeholder="alex@company.com"></div>
+<div class="field"><label>Service</label><select id="cService"><option>Marketing</option><option>Design</option><option>Software development</option><option>Consulting</option><option>General</option></select></div>
+<div class="dialog-foot"><button class="secondary" onclick="closeModal('clientModal')">Cancel</button><button onclick="saveClient()">Create workspace</button></div></div></div>
+<div class="modal" id="taskModal"><div class="dialog"><h2>Add a task</h2>
+<div class="field"><label>Task name</label><input id="tTitle" placeholder="e.g. Collect brand assets"></div>
+<div class="field"><label>Due date</label><input id="tDate" type="date"></div>
+<div class="field"><label>Priority</label><select id="tPriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+<div class="dialog-foot"><button class="secondary" onclick="closeModal('taskModal')">Cancel</button><button onclick="saveTask()">Add task</button></div></div></div>
+<script>
+let data=[], selected=null;
+const $=id=>document.getElementById(id);
+async function request(url,opts={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});if(!r.ok){const e=await r.json().catch(()=>({detail:'Request failed'}));throw new Error(e.detail||'Request failed')}return r.json()}
+async function load(){data=await request('/api/clients');render()}
+function render(){
+ $('totalClients').textContent=data.length;
+ const tasks=data.flatMap(c=>c.tasks||[]);$('openTasks').textContent=tasks.filter(t=>t.status!=='Done').length;$('doneTasks').textContent=tasks.filter(t=>t.status==='Done').length;$('clientCount').textContent=data.length+' clients';
+ $('clients').innerHTML=data.length?data.map(c=>`<div class="client ${selected===c.id?'active':''}" onclick="selectClient(${c.id})"><strong>${esc(c.company)}</strong><div class="muted">${esc(c.name)} · ${esc(c.service)}</div><span class="pill">${esc(c.status)}</span></div>`).join(''):'<div class="empty">No clients yet.<br>Create your first workspace.</div>';
+ const c=data.find(x=>x.id===selected);
+ if(!c){$('detailTitle').textContent='Select a client';$('detailSub').textContent='Choose a workspace to view its tasks.';$('detailActions').innerHTML='';$('tasks').className='empty';$('tasks').textContent='Your client tasks will appear here.';return}
+ $('detailTitle').textContent=c.company;$('detailSub').textContent=c.name+(c.email?' · '+c.email:'');$('detailActions').innerHTML=`<button class="secondary" onclick="openTask()">＋ Add task</button><select aria-label="Client status" onchange="changeClientStatus(${c.id},this.value)">${['Onboarding','Active','Paused','Completed'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select>`;
+ $('tasks').className='';$('tasks').innerHTML=(c.tasks||[]).length?c.tasks.map(t=>`<div class="task"><div class="task-main"><strong>${esc(t.title)}</strong><div class="muted">${t.due_date?'Due '+esc(t.due_date):'No due date'} · ${esc(t.priority)} priority</div></div><select onchange="changeTaskStatus(${t.id},this.value)">${['To do','In progress','Done'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'<div class="empty">No tasks yet. Add the first task to get this project moving.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selectClient(id){selected=id;render()}
+function openClient(){$('clientModal').classList.add('show')}
+function openTask(){if(selected)$('taskModal').classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+async function saveClient(){try{const c=await request('/api/clients',{method:'POST',body:JSON.stringify({name:$('cName').value,company:$('cCompany').value,email:$('cEmail').value,service:$('cService').value})});selected=c.id;closeModal('clientModal');['cName','cCompany','cEmail'].forEach(id=>$(id).value='');await load()}catch(e){alert(e.message)}}
+async function saveTask(){try{await request('/api/tasks',{method:'POST',body:JSON.stringify({client_id:selected,title:$('tTitle').value,due_date:$('tDate').value,priority:$('tPriority').value})});$('tTitle').value='';$('tDate').value='';closeModal('taskModal');await load()}catch(e){alert(e.message)}}
+async function changeTaskStatus(id,status){try{await request('/api/tasks/'+id,{method:'PATCH',body:JSON.stringify({status})});await load()}catch(e){alert(e.message)}}
+async function changeClientStatus(id,status){try{await request('/api/clients/'+id,{method:'PATCH',body:JSON.stringify({status})});await load()}catch(e){alert(e.message)}}
+load().catch(e=>alert(e.message));
+</script>
+</body></html>
