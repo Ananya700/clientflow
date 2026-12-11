@@ -104,7 +104,17 @@ def update_client_status_record(client_id, status):
         return rowdict(conn.execute("SELECT * FROM clients WHERE id=?", (client_id,)).fetchone())
 
 # MCP: Claude uses these tools; the app itself contains no AI model/API.
-mcp = FastMCP("ClientFlow")
+mcp = FastMCP(
+    "ClientFlow",
+    streamable_http_path="/",
+    transport_security=TransportSecuritySettings(
+        allowed_hosts=[
+            "clientflow-mcp-c1zj.onrender.com",
+            "clientflow-mcp-c1zj.onrender.com:*",
+        ],
+        allowed_origins=["https://clientflow-mcp-c1zj.onrender.com"],
+    ),
+)
 
 @mcp.tool()
 def create_client(name: str, company: str, email: str = "", service: str = "General") -> dict:
@@ -147,16 +157,7 @@ app = FastAPI(
 init_db()
 app.mount(
     "/mcp",
-    mcp.streamable_http_app(
-        streamable_http_path="/",
-        transport_security=TransportSecuritySettings(
-            allowed_hosts=[
-                "clientflow-mcp-c1zj.onrender.com",
-                "clientflow-mcp-c1zj.onrender.com:*",
-            ],
-            allowed_origins=["https://clientflow-mcp-c1zj.onrender.com"],
-        ),
-    ),
+    mcp.streamable_http_app(),
 )
 
 @app.get("/", response_class=HTMLResponse)
