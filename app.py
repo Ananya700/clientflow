@@ -130,7 +130,19 @@ def update_client_status(client_id: int, status: str) -> dict:
     """Change a client status to Onboarding, Active, Paused, or Completed."""
     return update_client_status_record(client_id, status)
 
-app = FastAPI(title="ClientFlow", version="1.0.0")
+import contextlib
+
+@contextlib.asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp.session_manager.run():
+        yield
+
+app = FastAPI(
+    title="ClientFlow",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
 init_db()
 app.mount("/mcp", mcp.streamable_http_app())
 
