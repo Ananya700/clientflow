@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "clientflow.db"))
@@ -144,7 +145,19 @@ app = FastAPI(
 )
 
 init_db()
-app.mount("/mcp", mcp.streamable_http_app())
+app.mount(
+    "/mcp",
+    mcp.streamable_http_app(
+        streamable_http_path="/",
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=[
+                "clientflow-mcp-c1zj.onrender.com",
+                "clientflow-mcp-c1zj.onrender.com:*",
+            ],
+            allowed_origins=["https://clientflow-mcp-c1zj.onrender.com"],
+        ),
+    ),
+)
 
 @app.get("/", response_class=HTMLResponse)
 def home():
